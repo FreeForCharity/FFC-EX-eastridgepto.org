@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
+import { isPending } from '../../src/lib/site.config'
 
 /**
  * The smoke check must TERMINATE. That is the whole subject of this file, and
@@ -373,8 +374,9 @@ describe('smoke-check process exit', () => {
 
   // The Contact line is required unless the site lists 'email' in
   // siteConfig.pending (scripts/security-contact.mjs covers that branch).
-  // This repo's own config has a contact email, so a missing line must fail.
-  it(
+  // Only meaningful while this repo's own config has a contact email: with
+  // 'email' pending, a missing line is the correct state, not a failure.
+  ;(isPending('email') ? it.skip : it)(
     'fails a security.txt with no Contact: line while the email is not pending',
     async () => {
       serveNoContact = true
